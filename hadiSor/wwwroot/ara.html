@@ -1,0 +1,315 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>BuradanSor - Kişi Ara & Keşfet</title>
+    <style>
+        :root {
+            --arka-plan: #f8f9fa;
+            --kart-bg: #ffffff;
+            --primary: #007bff;
+            --black: #050505;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--arka-plan);
+            margin: 0;
+            color: #212529;
+        }
+
+        .nav {
+            background: #fff;
+            padding: 15px 25px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        /* Arama Kutusu */
+        .search-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+            .search-input:focus {
+                border-color: var(--primary);
+            }
+
+        /* Kullanıcı Kartı */
+        .user-card {
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .user-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+            }
+
+        .u-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #eee;
+            object-fit: cover;
+        }
+
+        /* Post Kartları */
+        .post-card {
+            background: var(--kart-bg);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--black);
+            color: #fff;
+        }
+
+        .toggle-btn {
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            margin-left: 10px;
+            user-select: none;
+        }
+
+        .like-badge {
+            background: #fff1f0;
+            color: #f5222d;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .y-liste {
+            margin-top: 15px;
+            border-top: 1px solid #f8f9fa;
+            padding-top: 10px;
+            font-size: 14px;
+        }
+
+        .comment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <strong onclick="location.href='index.html'" style="cursor:pointer; font-size:24px; font-weight:900;">BuradanSor</strong>
+        <button class="btn" onclick="location.href='index.html'">Geri Dön</button>
+    </nav>
+
+    <div class="container">
+        <div class="search-section">
+            <h3 style="margin-top:0;">Kişi Ara 🔍</h3>
+            <input type="text" id="txtAra" class="search-input" placeholder="Kullanıcı adı yazın..." oninput="kullaniciAra()">
+            <div id="aramaSonuclari" style="margin-top:15px;"></div>
+        </div>
+
+        <h2 id="trendBaslik">🔥 Trend Cevaplar</h2>
+        <div id="kesfetListe">
+            <p style="text-align:center; color:#999; padding-top:50px;">Trendler taranıyor...</p>
+        </div>
+    </div>
+
+    <script>
+        const girisId = localStorage.getItem('userId');
+        let aramaTimeout;
+
+        // --- KİŞİ ARAMA FONKSİYONU ---
+        async function kullaniciAra() {
+            const query = document.getElementById('txtAra').value;
+            const sonuclarDiv = document.getElementById('aramaSonuclari');
+            const trendListe = document.getElementById('kesfetListe');
+            const trendBaslik = document.getElementById('trendBaslik');
+
+            if (query.length < 2) {
+                sonuclarDiv.innerHTML = "";
+                trendListe.classList.remove('hidden');
+                trendBaslik.classList.remove('hidden');
+                return;
+            }
+
+            clearTimeout(aramaTimeout);
+            aramaTimeout = setTimeout(async () => {
+                const res = await fetch('/api/Hesap/ara?q=' + query);
+                const veriler = await res.json();
+
+                trendListe.classList.add('hidden');
+                trendBaslik.classList.add('hidden');
+
+                if (veriler.length === 0) {
+                    sonuclarDiv.innerHTML = "<p style='text-align:center; color:#999;'>Kullanıcı bulunamadı.</p>";
+                    return;
+                }
+
+                sonuclarDiv.innerHTML = veriler.map(u => `
+                        <div class="user-card" onclick="location.href='duvar.html?id=${u.id}'">
+                            <img src="${u.profilResmi || 'https://ui-avatars.com/api/?name=' + u.kullaniciAdi}" class="u-img">
+                            <div><b>@${u.kullaniciAdi}</b><br><small>${u.biyografi || ''}</small></div>
+                        </div>`).join('');
+            }, 300);
+        }
+
+        // --- TRENDLERİ YÜKLE ---
+        async function kesfetYukle() {
+            try {
+                const res = await fetch('/api/Soru/populer');
+                const veriler = await res.json();
+                const liste = document.getElementById('kesfetListe');
+
+                liste.innerHTML = veriler.map(s => `
+                        <div class="post-card">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; cursor:pointer;" onclick="location.href='duvar.html?id=${s.aliciId}'">
+                                <img src="${s.profilResmi || 'https://ui-avatars.com/api/?name=' + s.kullaniciAdi}" style="width:40px; height:40px; border-radius:50%;">
+                                <strong>@${s.kullaniciAdi}</strong>
+                            </div>
+                            <div style="font-size:18px; font-weight:800; margin-bottom:10px;">${s.icerik}</div>
+                            <div style="background:#f8f9fa; padding:15px; border-radius:15px; border-left:4px solid #000;">${s.cevap}</div>
+
+                            <div style="margin-top:15px; display:flex; align-items:center;">
+                                <span class="like-badge" onclick="begeniAt(${s.id})">❤️ ${s.begeniSayisi || 0} Beğeni</span>
+                                <span class="toggle-btn" id="t-btn-${s.id}" onclick="yorumToggle(${s.id})">Yorumları Göster 👇</span>
+                            </div>
+
+                            <div id="y-alan-${s.id}" class="hidden">
+                                <div class="y-liste" id="y-liste-${s.id}"></div>
+                                <div style="margin-top:15px; background:#fafafa; padding:10px; border-radius:10px; border:1px solid #eee;">
+                                    <div style="display:flex; gap:5px;">
+                                        <input type="text" id="inp-${s.id}" placeholder="Yorum yaz...">
+                                        <button class="btn" style="padding:5px 15px; font-size:12px; margin-top:0;" onclick="yorumYap(${s.id})">Yaz</button>
+                                    </div>
+                                    <label style="font-size:11px; margin-top:5px; display:inline-block; cursor:pointer;">
+                                        <input type="checkbox" id="any-${s.id}"> 🕶️ Anonim yorum yap
+                                    </label>
+                                </div>
+                            </div>
+                        </div>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        // --- YORUM GÖSTER/GİZLE ---
+        function yorumToggle(sId) {
+            const alan = document.getElementById('y-alan-' + sId);
+            const btn = document.getElementById('t-btn-' + sId);
+            if (alan.classList.contains('hidden')) {
+                alan.classList.remove('hidden');
+                btn.innerText = "Yorumları Gizle 👆";
+                yorumYukle(sId);
+            } else {
+                alan.classList.add('hidden');
+                btn.innerText = "Yorumları Göster 👇";
+            }
+        }
+
+        async function yorumYukle(sId) {
+            const res = await fetch('/api/Soru/yorumlar/' + sId);
+            const yorumlar = await res.json();
+            const liste = document.getElementById('y-liste-' + sId);
+
+            let html = "";
+            for (let y of yorumlar) {
+                const bRes = await fetch('/api/Soru/yorum-begeni-sayi/' + y.id);
+                const bData = await bRes.json();
+                const dRes = await fetch('/api/Hesap/yorum-begenmeme-sayi/' + y.id);
+                const dData = await dRes.json();
+
+                html += `<div class="comment-item">
+                                <span><b>${y.isAnonim ? '🕶️ Anonim' : '@' + y.kullaniciAdi}:</b> ${y.icerik}</span>
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span style="cursor:pointer; font-size:12px;" onclick="yBegeni(${y.id}, ${sId})">❤️ ${bData.adet || 0}</span>
+                                    <span style="cursor:pointer; font-size:12px; color:#666;" onclick="yBegenmeme(${y.id}, ${sId})">👎 ${dData.adet || 0}</span>
+                                </div>
+                            </div>`;
+            }
+            liste.innerHTML = html || "<p style='color:#999; font-size:12px;'>Henüz yorum yok.</p>";
+        }
+
+        // --- ETKİLEŞİMLER ---
+        async function begeniAt(id) {
+            if (!girisId) return alert("Giriş yapmalısın!");
+            await fetch('/api/Soru/begeni-yap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ SoruId: id, KullaniciId: parseInt(girisId) }) });
+            kesfetYukle();
+        }
+
+        async function yorumYap(sId) {
+            const val = document.getElementById('inp-' + sId).value;
+            const isAn = document.getElementById('any-' + sId).checked;
+            if (!val || !girisId) return alert("Giriş yapıp bir şeyler yazmalısın!");
+            await fetch('/api/Soru/yorum-yap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ SoruId: sId, YorumYapanId: parseInt(girisId), Icerik: val, IsAnonim: isAn }) });
+            document.getElementById('inp-' + sId).value = "";
+            yorumYukle(sId);
+        }
+
+        async function yBegeni(yId, sId) { await fetch('/api/Soru/yorum-begeni-yap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ YorumId: yId, KullaniciId: parseInt(girisId) }) }); yorumYukle(sId); }
+        async function yBegenmeme(yId, sId) { await fetch('/api/Hesap/yorum-begenmeme-yap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ YorumId: yId, KullaniciId: parseInt(girisId) }) }); yorumYukle(sId); }
+
+        window.onload = kesfetYukle;
+    </script>
+</body>
+</html>

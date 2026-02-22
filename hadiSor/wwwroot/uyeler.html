@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>HadiSor | Üyeler</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding-top: 80px;
+        }
+
+        .nav-bar {
+            background: white;
+            height: 65px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+            .user-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .user-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #0866ff;
+            margin-bottom: 10px;
+        }
+
+        .btn-profil {
+            background: #0866ff;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div style="font-weight:bold;"><a href="anasayfa.html" style="text-decoration:none; color:#0866ff;">🏠 HadiSor</a></div>
+        <div>
+            <a id="navMyProf" href="#" style="text-decoration:none; font-weight:bold; color:#0866ff; margin-right:15px;">👤 Profilim</a>
+        </div>
+    </div>
+
+    <div class="container" id="userContainer">
+    </div>
+
+    <script>
+        const loginId = localStorage.getItem('kullaniciId');
+        document.getElementById('navMyProf').href = `duvar.html?id=${loginId}`;
+
+        async function uyeleriYukle() {
+            const res = await fetch('/api/Hesap/liste');
+            const uyeler = await res.json();
+            const container = document.getElementById('userContainer');
+
+            container.innerHTML = uyeler.map(u => `
+                        <div class="user-card">
+                            <img src="https://via.placeholder.com/150" class="user-img">
+                            <h3 style="margin:0;">${u.kullaniciAdi}</h3>
+                            <p style="font-size:12px; color:#666;">Takipçi: ${u.takipciSayisi}</p>
+                            <a href="duvar.html?id=${u.id}" class="btn-profil">Profile Git</a>
+                        </div>
+                    `).join('');
+        }
+        uyeleriYukle();
+    </script>
+</body>
+</html>

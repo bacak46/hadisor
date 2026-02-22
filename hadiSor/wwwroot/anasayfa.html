@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>HadiSor | Akış</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding-top: 75px;
+        }
+
+        .nav-bar {
+            background: white;
+            height: 65px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .soru-kart {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 5px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div style="font-weight:bold;"><a href="anasayfa.html" style="text-decoration:none; color:#0866ff;">🏠 HadiSor</a></div>
+        <div>
+            <a id="myProf" href="#" style="text-decoration:none; font-weight:bold; color:#0866ff; margin-right:15px;">👤 Profilim</a>
+            <button onclick="localStorage.clear(); window.location.href='giris.html';" style="border:1px solid red; color:red; background:none; padding:5px 10px; border-radius:5px; cursor:pointer;">Çıkış</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Günün Soruları 🚀</h1>
+        <div id="akisContainer"></div>
+    </div>
+
+    <script>
+        const loginId = localStorage.getItem('kullaniciId');
+        if (!loginId) window.location.href = "giris.html";
+        document.getElementById('myProf').href = `duvar.html?id=${loginId}`;
+
+        async function akisYukle() {
+            const res = await fetch(`/api/Soru/anaSayfaAkis/${loginId}`);
+            const sorular = await res.json();
+            document.getElementById('akisContainer').innerHTML = sorular.map(s => `
+                    <div class="soru-kart">
+                        <p><strong>Soru:</strong> ${s.icerik}</p>
+                        <p style="color:#d32f2f;"><strong>Cevap:</strong> ${s.cevap}</p>
+                    </div>`).join('') || "Henüz akışta soru yok.";
+        }
+        akisYukle();
+    </script>
+</body>
+</html>

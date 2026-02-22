@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HadiSor - Şifremi Kurtar</title>
+    <style>
+        :root {
+            --primary: #0084ff;
+            --primary-dark: #006acc;
+            --bg: #f0f2f5;
+            --text: #1c1e21;
+            --sub: #65676b;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .info-side {
+            flex: 1.2;
+            background: linear-gradient(135deg, #0084ff 0%, #004e92 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 5%;
+        }
+
+            .info-side h1 {
+                font-size: 42px;
+                font-weight: 800;
+                margin-bottom: 20px;
+                text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .login-side {
+            flex: 0.8;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+            .login-box h2 {
+                font-size: 28px;
+                font-weight: 800;
+                color: var(--text);
+                margin-bottom: 10px;
+            }
+
+            .login-box p {
+                color: var(--sub);
+                margin-bottom: 25px;
+                font-size: 14px;
+            }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid #dddfe2;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+            input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 8px rgba(0,132,255,0.2);
+            }
+
+        .question-card {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            text-align: left;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #00529b;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+            .btn-action:hover {
+                background: var(--primary-dark);
+                transform: translateY(-2px);
+            }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+            .footer a {
+                color: var(--primary);
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+        @media (max-width: 1000px) {
+            .main-wrapper {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+
+            .info-side {
+                padding: 40px 20px;
+                height: auto;
+            }
+
+            .login-side {
+                width: 100%;
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="info-side">
+            <h1>Şifreni mi Unuttun?</h1>
+            <div class="info-box">
+                🛡️ Merak etme Mehmet Bey, dükkanın anahtarlarını kurtarmak çok kolay. <br><br>
+                Kayıt olurken mühürlediğin <b>Güvenlik Sorusu</b>'nu doğru cevapla ve dükkana hemen geri dön.
+            </div>
+        </div>
+
+        <div class="login-side">
+            <div class="login-box">
+                <h1 style="color:var(--primary); font-weight:900; margin-bottom:5px;">HadiSor</h1>
+                <h2>Şifremi Kurtar</h2>
+
+                <div id="adim1">
+                    <p>Kullanıcı adınızı yazın, size özel sorunuzu getirelim.</p>
+                    <div class="input-group">
+                        <input type="text" id="kadi_ara" placeholder="Kullanıcı Adınız">
+                    </div>
+                    <button class="btn-action" onclick="soruGetir()">Soruyu Göster 🔍</button>
+                </div>
+
+                <div id="adim2" class="hidden">
+                    <div class="question-card" id="soruMetni">Sorunuz yükleniyor...</div>
+                    <div class="input-group">
+                        <input type="text" id="cevap" placeholder="Güvenlik Sorusu Cevabı">
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="yeniSifre" placeholder="Yeni Şifreniz">
+                    </div>
+                    <button class="btn-action" onclick="sifreSifirla()">Şifreyi Güncelle ✅</button>
+                </div>
+
+                <div class="footer">
+                    <a href="giris.html">← Giriş Sayfasına Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function soruGetir() {
+            const kadi = document.getElementById('kadi_ara').value;
+            if (!kadi) { alert("Önce kullanıcı adını yazmalısın!"); return; }
+
+            try {
+                const res = await fetch(`/api/Hesap/soru-getir?kadi=${kadi}`);
+                const data = await res.json();
+
+                if (res.ok) {
+                    // Soru başarıyla geldi
+                    document.getElementById('soruMetni').innerText = "❓ " + data.soru;
+                    document.getElementById('adim1').classList.add('hidden');
+                    document.getElementById('adim2').classList.remove('hidden');
+                } else {
+                    // Backend'den gelen "Kullanıcı yok" veya "Soru mühürlenmemiş" mesajını göster
+                    alert(data.mesaj || "Dükkan kapısında bir hata oluştu!");
+                }
+            } catch (err) {
+                alert("Sisteme bağlanılamadı, mühürleri kontrol et!");
+            }
+        }
+
+        async function sifreSifirla() {
+            const kadi = document.getElementById('kadi_ara').value;
+            const cevap = document.getElementById('cevap').value;
+            const yeniS = document.getElementById('yeniSifre').value;
+
+            if (!cevap || !yeniS) { alert("Tüm alanları mühürle!"); return; }
+
+            try {
+                const res = await fetch('/api/Hesap/sifre-sifirla-yeni', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        KullaniciAdi: kadi,
+                        Cevap: cevap,
+                        YeniSifre: yeniS
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert(data.mesaj || "Şifreniz jilet gibi yenilendi! Giriş yapabilirsiniz.");
+                    location.href = 'giris.html';
+                } else {
+                    // Cevap yanlışsa veya başka bir hata varsa mesajı göster
+                    alert(data.mesaj || "Cevap yanlış! Dükkanın kapısı açılmıyor.");
+                }
+            } catch (err) {
+                alert("İşlem sırasında bir hata oluştu!");
+            }
+        }
+    </script>
+</body>
+</html>

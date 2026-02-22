@@ -1,0 +1,370 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HadiSor - Kayıt Ol</title>
+    <style>
+        :root {
+            --primary: #0084ff;
+            --primary-dark: #006acc;
+            --bg: #f0f2f5;
+            --text: #1c1e21;
+            --sub: #65676b;
+            --danger: #fa383e;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .info-side {
+            flex: 1.2;
+            background: linear-gradient(135deg, #0084ff 0%, #004e92 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 5%;
+            position: relative;
+        }
+
+            .info-side h1 {
+                font-size: 42px;
+                font-weight: 800;
+                margin-bottom: 30px;
+                text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            }
+
+        .bubbles-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .bubble {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        .bubble-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .bubble-title {
+            font-weight: 800;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .bubble-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .login-side {
+            flex: 0.8;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+            overflow-y: auto; /* Küçük ekranlar için */
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+            .login-box h2 {
+                font-size: 28px;
+                font-weight: 800;
+                color: var(--text);
+                margin-bottom: 10px;
+            }
+
+            .login-box p {
+                color: var(--sub);
+                margin-bottom: 25px;
+                font-size: 14px;
+            }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #dddfe2;
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+            input:focus, select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 8px rgba(0,132,255,0.2);
+            }
+
+        .slogan-label {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            .btn-register:hover {
+                background: var(--primary-dark);
+                transform: translateY(-2px);
+            }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 14px;
+            color: var(--sub);
+        }
+
+            .footer a {
+                color: var(--primary);
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+        /* ⚖️ KVKK MODAL STİLLERİ */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .kvkk-container {
+            text-align: left;
+            margin: 15px 0;
+            font-size: 12px;
+            color: var(--sub);
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #dddfe2;
+        }
+
+        @media (max-width: 1000px) {
+            .main-wrapper {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+
+            .info-side {
+                padding: 50px 20px;
+                height: auto;
+            }
+
+            .bubbles-container {
+                grid-template-columns: 1fr;
+            }
+
+            .login-side {
+                width: 100%;
+                padding: 50px 20px;
+                overflow-y: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="info-side">
+            <h1>HadiSorda Yerini Al</h1>
+            <div class="bubbles-container">
+                <div class="bubble"><span class="bubble-icon">👤</span><span class="bubble-title">Profilini Kur</span><span class="bubble-desc">Duvarını oluştur ve mühürlü sorularını beklemeye başla.</span></div>
+                <div class="bubble"><span class="bubble-icon">🕶️</span><span class="bubble-title">Gizli Kal</span><span class="bubble-desc">Maskeni tak, kimliğini gizle ve özgürce dolaş.</span></div>
+                <div class="bubble"><span class="bubble-icon">🛡️</span><span class="bubble-title">Güvenli Liman</span><span class="bubble-desc">Güvenlik sorusu sistemiyle hesabın her zaman senin mühürünle korunur.</span></div>
+                <div class="bubble"><span class="bubble-icon">🧹</span><span class="bubble-title">Tam Denetim</span><span class="bubble-desc">Duvarındaki yorumları süpür ve platformun huzurunu sağla.</span></div>
+            </div>
+        </div>
+
+        <div class="login-side">
+            <div class="login-box">
+                <h1 style="color:var(--primary); font-weight:900; margin-bottom:5px;">HadiSor</h1>
+                <h2>Kayıt Ol</h2>
+                <p>Mühürlerini oluştur ve topluluğa katıl.</p>
+
+                <div class="input-group">
+                    <input type="text" id="kadi" placeholder="Kullanıcı Adı">
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="sifre" placeholder="Şifre">
+                </div>
+
+                <div class="input-group" style="background: #fff; padding: 10px; border-radius: 12px; border: 1.5px solid #dddfe2;">
+                    <span class="slogan-label" style="font-size: 11px; margin-bottom: 2px;">🎂 Doğum Tarihiniz (16 yaş ve üzeri)</span>
+                    <input type="date" id="dogumTarihi" style="border:none; padding: 5px 0;">
+                </div>
+
+                <div class="input-group" style="background: #f0f7ff; padding: 15px; border-radius: 15px; border: 1px dashed var(--primary);">
+                    <span class="slogan-label">🔐 Güvenlik Sorusu Seçin</span>
+                    <select id="guvenlikSorusu" style="margin-bottom: 10px;">
+                        <option value="En sevdiğin arkadaşın adı?">En sevdiğin arkadaşın adı?</option>
+                        <option value="Çocukluk arkadaşının adı?">Çocukluk arkadaşının adı?</option>
+                        <option value="En sevdiğin öğretmenin soyadı?">En sevdiğin öğretmenin soyadı?</option>
+                        <option value="İlk evcil hayvanının adı?">İlk evcil hayvanının adı?</option>
+                        <option value="Annenizin kızlık soyadı?">Annenizin kızlık soyadı?</option>
+                        <option value="İlk okulunun adı?">İlk okulunun adı?</option>
+                        <option value="Doğduğun yer?">Doğduğun yer (Şehir/İlçe)?</option>
+                        <option value="İlk arabanızın markası?">İlk arabanızın markası?</option>
+                        <option value="En sevdiğin yemek?">En sevdiğin yemek?</option>
+                    </select>
+                    <input type="text" id="cevap" placeholder="Cevabınız..." style="margin-bottom:0; background: white;">
+                </div>
+
+                <div class="kvkk-container">
+                    <label style="cursor: pointer; display: flex; gap: 10px; align-items: flex-start;">
+                        <input type="checkbox" id="chkKvkk" style="width: auto; margin-top: 3px;">
+                        <span>
+                            <a href="#" onclick="kvkkAc(); return false;" style="color: var(--primary); font-weight: bold; text-decoration: none;">Kullanım Şartları ve KVKK</a>'nı okudum, verilerimin işlenmesini onaylıyorum.
+                        </span>
+                    </label>
+                </div>
+
+                <button class="btn-register" onclick="kayitOl()">Kaydı Mühürle ✅</button>
+
+                <div class="footer">Zaten bir hesabın var mı? <a href="giris.html">Giriş Yap</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="kvkkModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="color: var(--primary); margin-top: 0;">📜 Platform Kuralları ve KVKK</h3>
+            <div style="font-size: 13px; line-height: 1.5; color: #444; max-height: 300px; overflow-y: auto; background: #fafafa; padding: 15px; border-radius: 10px; border: 1px solid #eee;">
+                <p><b>Değerli Kullanıcımız,</b> platformumuza kayıt olmadan önce aşağıdaki bilgilendirmeyi onaylamanız gerekmektedir:</p>
+                <ul>
+                    <li><b>Veri İşleme:</b> Paylaştığınız profil bilgileri ve içerikler platformun işleyişi amacıyla sunucularımızda mühürlenir.</li>
+                    <li><b>Güvenlik Kaydı:</b> Sistem güvenliği ve yasal sorumluluklar gereği <b>IP adresiniz ve işlem zamanlarınız</b> kaydedilmektedir.</li>
+                    <li><b>Denetim:</b> Topluluk kurallarına aykırı içerikler şikayet üzerine yönetim tarafından incelenebilir ve kaldırılabilir.</li>
+                    <li><b>Anonimlik:</b> "Anonim" içerikler kamuya kapalı olsa da, platform güvenliği için yönetim paneli (X-Ray) üzerinden teknik olarak takip edilebilir.</li>
+                </ul>
+                <p><i>Onaylayarak platformun tüm teknolojik ve hukuki şartlarını kabul etmiş sayılırsınız.</i></p>
+            </div>
+            <button class="btn-register" style="margin-top: 15px;" onclick="document.getElementById('kvkkModal').classList.add('hidden')">Anladım, Kapat</button>
+        </div>
+    </div>
+
+    <script>
+        function kvkkAc() { document.getElementById('kvkkModal').classList.remove('hidden'); }
+
+        async function kayitOl() {
+            const kadi = document.getElementById('kadi').value;
+            const sifre = document.getElementById('sifre').value;
+            const soru = document.getElementById('guvenlikSorusu').value;
+            const cevap = document.getElementById('cevap').value;
+            const dogumTarihi = document.getElementById('dogumTarihi').value;
+            const kvkkOnay = document.getElementById('chkKvkk').checked;
+
+            if (!kadi || !sifre || !cevap || !dogumTarihi) {
+                alert("Mehmet Bey, mühürlerin hiçbirini boş bırakma!");
+                return;
+            }
+
+            if (!kvkkOnay) {
+                alert("⚠️ Devam etmek için Kullanım Şartları ve KVKK Metni'ni onaylamanız gerekmektedir!");
+                return;
+            }
+
+            // YAŞ KONTROLÜ (16+)
+            const dDate = new Date(dogumTarihi);
+            const bugun = new Date();
+            let yas = bugun.getFullYear() - dDate.getFullYear();
+            const m = bugun.getMonth() - dDate.getMonth();
+            if (m < 0 || (m === 0 && bugun.getDate() < dDate.getDate())) { yas--; }
+
+            if (yas < 16) {
+                alert("Üzgünüz Mehmet Bey, dükkana giriş için en az 16 yaşında olmalısınız! 🛡️");
+                return;
+            }
+
+            const birlesikSlogan = soru + "|||" + cevap;
+
+            const res = await fetch('/api/Hesap/kayit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    KullaniciAdi: kadi,
+                    Sifre: sifre,
+                    GizliSlogan: birlesikSlogan,
+                    DogumTarihi: dogumTarihi
+                })
+            });
+
+            const data = await res.json();
+            if (res.ok) { alert(data.mesaj); location.href = 'giris.html'; }
+            else { alert(data.mesaj || "Mühür hatası!"); }
+        }
+    </script>
+</body>
+</html>

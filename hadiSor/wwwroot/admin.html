@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HadiSor - Yönetici Kontrol Merkezi</title>
+    <style>
+        :root {
+            --primary: #0084ff;
+            --danger: #fa383e;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --warning: #ff9800;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 1150px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            margin: 100px auto;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1.5px solid #dddfe2;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .dashboard {
+            display: none;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-tab {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #eee;
+            transition: 0.3s;
+        }
+
+            .btn-tab.active {
+                background: var(--primary);
+                color: white;
+            }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn-logout {
+            background: #fce8e6;
+            color: var(--danger);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #65676b;
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f2f5;
+            color: #1c1e21;
+        }
+
+        tr:hover {
+            background: #fcfcfc;
+        }
+
+        .ip-badge {
+            font-family: monospace;
+            background: #e7f3ff;
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .anon-ifsa {
+            color: var(--danger);
+            font-weight: 900;
+            font-size: 10px;
+            border: 1px solid var(--danger);
+            padding: 2px 4px;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <div id="loginSection" class="login-box">
+            <h1 style="color:var(--primary); font-weight:900;">HadiSor Admin</h1>
+            <input type="text" id="adminUser" placeholder="Yönetici Adı">
+            <input type="password" id="adminPass" placeholder="Yönetici Şifresi">
+            <button class="btn-login" onclick="adminGiris()">Dükkana Giriş Yap 🔑</button>
+        </div>
+
+        <div id="dashboardSection" class="dashboard">
+            <div class="header">
+                <h2>🚀 Komuta Merkezi</h2>
+                <button class="btn-logout" onclick="logout()">Güvenli Çıkış 🚪</button>
+            </div>
+
+            <div class="tabs">
+                <button id="tabBtn-user" class="btn-tab active" onclick="tabDegistir('user')">👥 Kullanıcılar</button>
+                <button id="tabBtn-soru" class="btn-tab" onclick="tabDegistir('soru')">❓ Tüm Sorular</button>
+                <button id="tabBtn-yorum" class="btn-tab" onclick="tabDegistir('yorum')">💬 Yorumlar</button>
+                <button id="tabBtn-sikayet" class="btn-tab" onclick="tabDegistir('sikayet')">🚩 Şikayetler</button>
+            </div>
+
+            <div id="tabContent-user">
+                <table>
+                    <thead><tr><th>ID</th><th>Kullanıcı</th><th>Kayıt/Son IP</th><th>Hareket</th><th>Durum</th><th>İşlemler</th></tr></thead>
+                    <tbody id="userListe"></tbody>
+                </table>
+            </div>
+
+            <div id="tabContent-soru" class="hidden">
+                <div style="margin-bottom: 15px;"><button class="btn-action" style="background:var(--danger); color:white;" onclick="topluSilTetikle('soru')">Seçilen Soruları Süpür 🗑️</button></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" onclick="hepsiniSec(this, 'soru')"></th>
+                            <th>ID</th>
+                            <th>Soran (X-Ray)</th>
+                            <th>Alıcı</th>
+                            <th>Soru</th>
+                            <th>Cevap</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="soruListe"></tbody>
+                </table>
+            </div>
+
+            <div id="tabContent-yorum" class="hidden">
+                <div style="margin-bottom: 15px;"><button class="btn-action" style="background:var(--danger); color:white;" onclick="topluSilTetikle('yorum')">Seçilen Yorumları Süpür 🗑️</button></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" onclick="hepsiniSec(this, 'yorum')"></th>
+                            <th>ID</th>
+                            <th>Yorumcu (X-Ray)</th>
+                            <th>İçerik</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yorumListe"></tbody>
+                </table>
+            </div>
+
+            <div id="tabContent-sikayet" class="hidden">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Şikayet Eden</th>
+                            <th>Tip</th>
+                            <th>Asıl İçerik</th>
+                            <th>Şikayet Sebebi</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sikayetListe"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ozelAnahtar = "";
+
+        async function adminGiris() {
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            const res = await fetch('/api/Hesap/admin-giris', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ KullaniciAdi: user, Sifre: pass }) });
+            if (res.ok) {
+                const data = await res.json();
+                ozelAnahtar = data.adminToken;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                tabDegistir('user');
+            } else { alert("Hatalı anahtar!"); }
+        }
+
+        function tabDegistir(tip) {
+            document.querySelectorAll('[id^="tabContent-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.btn-tab').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('tabContent-' + tip).classList.remove('hidden');
+            document.getElementById('tabBtn-' + tip).classList.add('active');
+
+            if (tip === 'user') raporuYukle();
+            if (tip === 'soru') sorulariYukle();
+            if (tip === 'yorum') yorumlariYukle();
+            if (tip === 'sikayet') sikayetleriYukle();
+        }
+
+        function hepsiniSec(anaKutu, tip) { document.querySelectorAll('.' + tip + '-check').forEach(k => k.checked = anaKutu.checked); }
+
+        async function raporuYukle() {
+            const res = await fetch('/api/Hesap/admin-rapor?token=' + ozelAnahtar);
+            const veriler = await res.json();
+            document.getElementById('userListe').innerHTML = veriler.map(u => `<tr><td>#${u.id}</td><td><b>@${u.kullaniciAdi}</b></td><td><span class="ip-badge">${u.kayitIP}</span><br><small>${u.sonGirisIP}</small></td><td>${u.sonGirisTarihi ? new Date(u.sonGirisTarihi).toLocaleString('tr-TR') : '---'}</td><td>${u.isMaviTik ? 'Tikli ✓' : 'Standart'}</td><td><button class="btn-action" style="background:#e7f3ff; color:var(--primary);" onclick="tikDegistir(${u.id}, ${u.isMaviTik})">Tik</button><button class="btn-action" style="background:#fce8e6; color:var(--danger);" onclick="kullaniciSil(${u.id})">Sil</button></td></tr>`).join('');
+        }
+
+        async function sorulariYukle() {
+            const res = await fetch('/api/Soru/admin-tum-sorular?token=' + ozelAnahtar);
+            const veriler = await res.json();
+            document.getElementById('soruListe').innerHTML = veriler.map(s => `<tr><td><input type="checkbox" class="soru-check" value="${s.id}"></td><td>#${s.id}</td><td>${s.isAnonim ? '<span class="anon-ifsa">İFŞA</span>' : ''} <b>@${s.gercekSoran}</b></td><td>@${s.aliciAd}</td><td style="max-width:200px; font-size:11px;">${s.icerik}</td><td style="max-width:200px; color:green; font-size:11px;">${s.cevap || '---'}</td><td>${s.durum}</td><td><button class="btn-action" style="background:var(--danger); color:white;" onclick="icerikSil(${s.id}, 'soru')">Süpür</button></td></tr>`).join('');
+        }
+
+        async function yorumlariYukle() {
+            const res = await fetch('/api/Soru/admin-tum-yorumlar?token=' + ozelAnahtar);
+            const veriler = await res.json();
+            document.getElementById('yorumListe').innerHTML = veriler.map(y => `<tr><td><input type="checkbox" class="yorum-check" value="${y.id}"></td><td>#${y.id}</td><td>${y.isAnonim ? '<span class="anon-ifsa">İFŞA</span>' : ''} <b>@${y.gercekYorumcu}</b></td><td style="font-size:11px;">${y.icerik}</td><td><button class="btn-action" style="background:var(--danger); color:white;" onclick="icerikSil(${y.id}, 'yorum')">Süpür</button></td></tr>`).join('');
+        }
+
+        // --- 🚩 YENİ: ŞİKAYETLERİ YÜKLE ---
+        async function sikayetleriYukle() {
+            const res = await fetch('/api/Soru/admin-sikayetler?token=' + ozelAnahtar);
+            const veriler = await res.json();
+            document.getElementById('sikayetListe').innerHTML = veriler.map(x => `
+                    <tr>
+                        <td>${new Date(x.tarih).toLocaleString('tr-TR')}</td>
+                        <td><b>@${x.sikayetEden}</b></td>
+                        <td><span class="anon-ifsa" style="background:var(--warning); color:white; border:none;">${x.tip.toUpperCase()}</span></td>
+                        <td style="max-width:200px; font-size:11px;">"${x.icerikMetni || 'İçerik Silinmiş'}"</td>
+                        <td style="color:var(--danger); font-weight:bold;">${x.neden}</td>
+                        <td>
+                            <div style="display:flex; gap:5px;">
+                                <button class="btn-action" style="background:var(--danger); color:white;" onclick="icerikSil(${x.icerikId}, '${x.tip}')">İçeriği Süpür</button>
+                                <button class="btn-action" style="background:gray; color:white;" onclick="sikayetTemizle(${x.id})">Kapat</button>
+                            </div>
+                        </td>
+                    </tr>`).join('');
+        }
+
+        async function sikayetTemizle(id) {
+            if (confirm("Rapor kapatılsın mı? (İçerik silinmez)")) {
+                await fetch(`/api/Soru/admin-sikayet-sil/${id}?token=${ozelAnahtar}`, { method: 'DELETE' });
+                sikayetleriYukle();
+            }
+        }
+
+        async function icerikSil(id, tip) {
+            if (confirm("Bu içerik dükkandan kalıcı olarak silinsin mi?")) {
+                await fetch(`/api/Soru/admin-icerik-sil?id=${id}&tip=${tip}&token=${ozelAnahtar}`, { method: 'DELETE' });
+                tabDegistir(tip === 'sikayet' ? 'sikayet' : tip);
+                if (tip === 'sikayet') sikayetleriYukle();
+            }
+        }
+
+        async function topluSilTetikle(tip) {
+            const ids = Array.from(document.querySelectorAll('.' + tip + '-check:checked')).map(k => parseInt(k.value));
+            if (ids.length === 0) { alert("Önce seçim yap!"); return; }
+            if (confirm(ids.length + " öğe silinecek. Onay?")) {
+                const res = await fetch('/api/Soru/admin-toplu-sil?token=' + ozelAnahtar, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Ids: ids, Tip: tip }) });
+                if (res.ok) { alert("Temizlik tamam! ✅"); tabDegistir(tip); }
+            }
+        }
+
+        async function tikDegistir(id, durum) { await fetch(`/api/Hesap/mavi-tik-guncelle?userId=${id}&durum=${!durum}&token=${ozelAnahtar}`, { method: 'POST' }); raporuYukle(); }
+        async function kullaniciSil(id) { if (confirm("Kullanıcı silinsin mi?")) { await fetch(`/api/Hesap/admin-kullanici-sil?userId=${id}&token=${ozelAnahtar}`, { method: 'DELETE' }); raporuYukle(); } }
+        function logout() { localStorage.clear(); location.reload(); }
+    </script>
+</body>
+</html>
